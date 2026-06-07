@@ -20,6 +20,7 @@ Frontend polls for result and shows outcome in real-time
 ```
 
 The UI has three views:
+
 1. **Checkout** — product list, delivery form, payment method, coupon
 2. **Call in Progress** — animated ringing phone, live call status, DTMF option cards
 3. **Result** — confirmed / cancelled / transferred / no-answer overlay
@@ -29,7 +30,7 @@ The UI has three views:
 ## Requirements
 
 - **Node.js v18+** (uses native `fetch`; no extra HTTP library needed)
-- A **NextGenSwitch** account with API credentials → [bd.nextgenswitch.com](https://bd.nextgenswitch.com)
+- A **NextGenSwitch** account with API credentials → [nextgenswitch.com](https://nextgenswitch.com)
 - A **publicly reachable URL** for webhooks (use [ngrok](https://ngrok.com) during local development)
 
 ---
@@ -87,21 +88,21 @@ Open `http://localhost:3000` in your browser.
 
 All configuration is done via the `.env` file. Copy `.env.example` as a starting point.
 
-| Variable | Required | Description |
-|---|---|---|
-| `NGS_URL` | ✅ | NextGenSwitch base URL, e.g. `https://bd.nextgenswitch.com` |
-| `NGS_AUTH` | ✅ | Your `X-Authorization` API key |
-| `NGS_SECRET` | ✅ | Your `X-Authorization-Secret` key |
-| `NGS_FROM` | ✅ | Caller ID / DID number registered in your NGS account |
-| `BASE_URL` | ✅ | Public URL of this server (used for webhook callbacks). Use ngrok for local dev |
-| `SUPPORT_NUMBER` | ⚠️ | Extension or number to transfer to when customer presses 0 |
-| `PORT` | — | HTTP port (default: `3000`) |
-| `AUDIO_ORDER_PLACED` | — | MP3/WAV URL played as the main IVR prompt. Falls back to `<say>` TTS if blank |
-| `AUDIO_CONFIRMED` | — | Audio played after customer presses 1 |
-| `AUDIO_CANCELLED` | — | Audio played after customer presses 2 |
-| `AUDIO_TRANSFERRED` | — | Audio played before transferring to support |
-| `AUDIO_INVALID` | — | Audio played when customer presses an unrecognised key |
-| `AUDIO_NO_INPUT` | — | Audio played when customer does not press any key (timeout) |
+| Variable             | Required | Description                                                                     |
+| -------------------- | -------- | ------------------------------------------------------------------------------- |
+| `NGS_URL`            | ✅       | NextGenSwitch base URL, e.g. `https://example.nextgenswitch.com`                |
+| `NGS_AUTH`           | ✅       | Your `X-Authorization` API key                                                  |
+| `NGS_SECRET`         | ✅       | Your `X-Authorization-Secret` key                                               |
+| `NGS_FROM`           | ✅       | Caller ID / DID number registered in your NGS account                           |
+| `BASE_URL`           | ✅       | Public URL of this server (used for webhook callbacks). Use ngrok for local dev |
+| `SUPPORT_NUMBER`     | ⚠️       | Extension or number to transfer to when customer presses 0                      |
+| `PORT`               | —        | HTTP port (default: `3000`)                                                     |
+| `AUDIO_ORDER_PLACED` | —        | MP3/WAV URL played as the main IVR prompt.                                      |
+| `AUDIO_CONFIRMED`    | —        | Audio played after customer presses 1                                           |
+| `AUDIO_CANCELLED`    | —        | Audio played after customer presses 2                                           |
+| `AUDIO_TRANSFERRED`  | —        | Audio played before transferring to support                                     |
+| `AUDIO_INVALID`      | —        | Audio played when customer presses an unrecognised key                          |
+| `AUDIO_NO_INPUT`     | —        | Audio played when customer does not press any key (timeout)                     |
 
 ### Demo Mode
 
@@ -126,9 +127,11 @@ order-confirmation/
 ## API Reference
 
 ### `POST /api/orders`
+
 Create a new order and trigger an outbound call.
 
 **Request body (JSON):**
+
 ```json
 {
   "fullName": "Rahim Uddin",
@@ -145,6 +148,7 @@ Create a new order and trigger an outbound call.
 ```
 
 **Response:**
+
 ```json
 { "success": true, "orderId": "ORD-1234567890", "demoMode": false }
 ```
@@ -152,9 +156,11 @@ Create a new order and trigger an outbound call.
 ---
 
 ### `GET /api/orders/:orderId/status`
+
 Poll the current status of an order. The frontend calls this every 2 seconds.
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -168,21 +174,22 @@ Poll the current status of an order. The frontend calls this every 2 seconds.
 
 **Possible status values:**
 
-| Status | Meaning |
-|---|---|
-| `awaiting_call` | Order saved, call not yet initiated |
-| `call_initiated` | API request sent to NextGenSwitch |
-| `ringing` | Phone is ringing |
-| `answered` | Customer picked up |
-| `confirmed` | Customer pressed **1** |
-| `cancelled` | Customer pressed **2** |
-| `transferred` | Customer pressed **0**, transferred to support |
-| `no_answer` | Customer did not answer / busy |
-| `failed` | Call failed at carrier level |
+| Status           | Meaning                                        |
+| ---------------- | ---------------------------------------------- |
+| `awaiting_call`  | Order saved, call not yet initiated            |
+| `call_initiated` | API request sent to NextGenSwitch              |
+| `ringing`        | Phone is ringing                               |
+| `answered`       | Customer picked up                             |
+| `confirmed`      | Customer pressed **1**                         |
+| `cancelled`      | Customer pressed **2**                         |
+| `transferred`    | Customer pressed **0**, transferred to support |
+| `no_answer`      | Customer did not answer / busy                 |
+| `failed`         | Call failed at carrier level                   |
 
 ---
 
-### `POST /api/voice/dtmf` *(NGS webhook)*
+### `POST /api/voice/dtmf` _(NGS webhook)_
+
 Called by NextGenSwitch when the customer presses a key. Returns Voice XML.
 
 Query param: `?orderId=ORD-xxx`
@@ -190,6 +197,7 @@ Query param: `?orderId=ORD-xxx`
 **NGS posts:** `Digits=1` (or `2` or `0`)
 
 **Returns:** Voice XML response, e.g.:
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <response>
@@ -199,12 +207,14 @@ Query param: `?orderId=ORD-xxx`
 
 ---
 
-### `POST /api/voice/status` *(NGS webhook)*
+### `POST /api/voice/status` _(NGS webhook)_
+
 Called by NextGenSwitch to report call state changes (ringing, answered, disconnected, etc.).
 
 ---
 
-### `POST /api/demo/simulate` *(demo only)*
+### `POST /api/demo/simulate` _(demo only)_
+
 Simulates a customer key press without a real call. Only active in Demo Mode.
 
 **Request body:** `{ "orderId": "ORD-xxx", "digit": "1" }`
@@ -212,6 +222,7 @@ Simulates a customer key press without a real call. Only active in Demo Mode.
 ---
 
 ### `POST /api/orders/:orderId/retry`
+
 Re-initiates the call for orders in `no_answer` state.
 
 ---
@@ -225,8 +236,8 @@ To add voice-based order confirmation to an existing Node.js app, you need three
 ```javascript
 // After saving the order to your database, call NGS:
 const body = new URLSearchParams({
-  to: customerPhone,           // customer's phone number
-  from: process.env.NGS_FROM,  // your DID / caller ID
+  to: customerPhone, // customer's phone number
+  from: process.env.NGS_FROM, // your DID / caller ID
   statusCallback: `${process.env.BASE_URL}/api/voice/status?orderId=${orderId}`,
   responseXml: buildVoiceXml(orderId),
 });
@@ -250,7 +261,7 @@ function buildVoiceXml(orderId) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <response>
   <gather action="${dtmfUrl}" method="POST" numDigits="1" timeout="15">
-    <say>Hello! Press 1 to confirm your order, press 2 to cancel.</say>
+    <play>https://example.com/order_prompt.mp3</play>
   </gather>
 </response>`;
 }
@@ -266,13 +277,13 @@ app.post("/api/voice/dtmf", (req, res) => {
   if (digit === "1") {
     // update order status to confirmed in your DB
     return res.type("text/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
-<response><say>Your order is confirmed. Thank you!</say></response>`);
+<response><play>https://example.com/confirmed.mp3</play></response>`);
   }
 
   if (digit === "2") {
     // update order status to cancelled in your DB
     return res.type("text/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
-<response><say>Your order has been cancelled.</say></response>`);
+<response><play>https://example.com/cancelled.mp3</play></response>`);
   }
 });
 ```
@@ -285,14 +296,13 @@ app.post("/api/voice/dtmf", (req, res) => {
 
 All tags are lowercase as required by NextGenSwitch.
 
-| Tag | Purpose |
-|---|---|
-| `<response>` | Root wrapper for all Voice XML |
-| `<gather action="..." numDigits="1" timeout="15">` | Collect DTMF key press from caller |
-| `<say>text</say>` | Text-to-speech — no audio file needed |
-| `<play>https://example.com/audio.mp3</play>` | Play a pre-recorded audio file |
-| `<dial>1002</dial>` | Transfer the call to an extension or number |
-| `<hangup/>` | End the call |
+| Tag                                                | Purpose                                     |
+| -------------------------------------------------- | ------------------------------------------- |
+| `<response>`                                       | Root wrapper for all Voice XML              |
+| `<gather action="..." numDigits="1" timeout="15">` | Collect DTMF key press from caller          |
+| `<play>https://example.com/audio.mp3</play>`       | Play a pre-recorded audio file              |
+| `<dial>1002</dial>`                                | Transfer the call to an extension or number |
+| `<hangup/>`                                        | End the call                                |
 
 ---
 
@@ -308,7 +318,7 @@ All tags are lowercase as required by NextGenSwitch.
 → The status callback URL is unreachable. Same fix as above — set a correct `BASE_URL`.
 
 **Audio does not play during the call**
-→ The `AUDIO_*` URLs must be publicly accessible MP3 or WAV files. Leave them blank to fall back to text-to-speech (`<say>`).
+→ The `AUDIO_*` URLs must be publicly accessible MP3 or WAV files. All `AUDIO_*` variables must be set to valid URLs.
 
 **`PathError: Missing parameter name` on startup**
 → You are using Express 5. Do not use `app.get('*', ...)` for SPA fallback; use `app.use(...)` instead. This project already handles this correctly.

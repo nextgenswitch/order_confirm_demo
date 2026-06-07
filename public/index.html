@@ -1,0 +1,2372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ABC shop — Checkout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: "#f0f9ff",
+                100: "#e0f2fe",
+                200: "#bae6fd",
+                400: "#38bdf8",
+                500: "#0ea5e9",
+                600: "#0284c7",
+                700: "#0369a1",
+                800: "#075985",
+                900: "#0c4a6e",
+              },
+              accent: { 400: "#fb923c", 500: "#f97316", 600: "#ea580c" },
+            },
+            fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+            boxShadow: {
+              card: "0 1px 3px 0 rgba(0,0,0,.06),0 4px 16px 0 rgba(0,0,0,.06)",
+            },
+            animation: {
+              "fade-in": "fadeIn .35s ease both",
+              "slide-up": "slideUp .4s cubic-bezier(.22,1,.36,1) both",
+              "pulse-ring": "pulseRing 1.4s ease-out infinite",
+              "phone-ring": "phoneRing .45s ease-in-out infinite",
+              "ring-spread-1": "ringSpread 2.2s ease-out 0s infinite",
+              "ring-spread-2": "ringSpread 2.2s ease-out .75s infinite",
+              "ring-spread-3": "ringSpread 2.2s ease-out 1.5s infinite",
+            },
+            keyframes: {
+              fadeIn: { from: { opacity: 0 }, to: { opacity: 1 } },
+              slideUp: {
+                from: { opacity: 0, transform: "translateY(24px)" },
+                to: { opacity: 1, transform: "translateY(0)" },
+              },
+              pulseRing: {
+                "0%": { transform: "scale(.9)", opacity: 1 },
+                "100%": { transform: "scale(1.6)", opacity: 0 },
+              },
+              phoneRing: {
+                "0%,100%": { transform: "rotate(0)" },
+                "15%": { transform: "rotate(-22deg)" },
+                "30%": { transform: "rotate(22deg)" },
+                "45%": { transform: "rotate(-12deg)" },
+                "60%": { transform: "rotate(12deg)" },
+                "75%": { transform: "rotate(0)" },
+              },
+              ringSpread: {
+                "0%": { transform: "scale(.6)", opacity: ".7" },
+                "100%": { transform: "scale(1.55)", opacity: "0" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: #f8fafc;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 99px;
+      }
+      .form-input:focus {
+        outline: none;
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+      }
+      .form-input.error {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+      }
+      .pay-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .pay-card label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        background: #fff;
+        user-select: none;
+      }
+      .pay-card input:checked + label {
+        border-color: #0ea5e9;
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+      }
+      .pay-card label:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+      }
+      .pay-card input:checked + label .pay-dot {
+        background: #0ea5e9;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3);
+      }
+      .pay-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #cbd5e1;
+        background: #fff;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+      }
+      .step-done .step-circle {
+        background: #22c55e;
+        border-color: #22c55e;
+        color: #fff;
+      }
+      .step-active .step-circle {
+        background: #0ea5e9;
+        border-color: #0ea5e9;
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2);
+      }
+      .step-pending .step-circle {
+        background: #fff;
+        border-color: #e2e8f0;
+        color: #94a3b8;
+      }
+      .dtmf-card {
+        transition: all 0.3s ease;
+      }
+      .dtmf-card.active-1 {
+        border-color: #22c55e !important;
+        background: #f0fdf4 !important;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+      }
+      .dtmf-card.active-2 {
+        border-color: #ef4444 !important;
+        background: #fef2f2 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+      }
+      .dtmf-card.active-0 {
+        border-color: #3b82f6 !important;
+        background: #eff6ff !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      }
+      #result-overlay {
+        display: none;
+      }
+      #result-overlay.show {
+        display: flex;
+      }
+      @keyframes bounce2 {
+        0%,
+        100% {
+          transform: translateY(-4px);
+        }
+        50% {
+          transform: translateY(0);
+        }
+      }
+      .badge-bounce {
+        animation: bounce2 1.8s ease-in-out infinite;
+      }
+      .view-hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-50">
+    <!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+    <header
+      class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between"
+      >
+        <a
+          href="#"
+          onclick="
+            resetToCheckout();
+            return false;
+          "
+          class="flex items-center gap-2.5 shrink-0"
+        >
+          <div
+            class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-sm"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              class="w-5 h-5 text-white"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <path
+                d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"
+                stroke-linejoin="round"
+              />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+          </div>
+          <span class="font-bold text-xl text-slate-800 tracking-tight"
+            >ABC<span class="text-brand-500">shop</span></span
+          >
+        </a>
+        <!-- Progress steps -->
+        <div
+          class="hidden sm:flex items-center gap-0 text-sm font-medium"
+          id="headerSteps"
+        >
+          <div class="step-done flex items-center gap-2">
+            <div
+              class="step-circle w-7 h-7 rounded-full flex items-center justify-center border-2 text-xs transition-all"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <span class="text-brand-600">Cart</span>
+          </div>
+          <div class="w-8 h-px bg-slate-300 mx-1"></div>
+          <div id="hStep2" class="step-active flex items-center gap-2">
+            <div
+              class="step-circle w-7 h-7 rounded-full flex items-center justify-center border-2 text-xs font-bold transition-all"
+            >
+              2
+            </div>
+            <span class="text-brand-600 font-semibold">Checkout</span>
+          </div>
+          <div class="w-8 h-px bg-slate-300 mx-1"></div>
+          <div id="hStep3" class="flex items-center gap-2 opacity-40">
+            <div
+              class="step-circle w-7 h-7 rounded-full flex items-center justify-center border-2 border-slate-300 text-xs text-slate-400 font-bold"
+            >
+              3
+            </div>
+            <span class="text-slate-400" id="hStep3Label">Confirm</span>
+          </div>
+        </div>
+        <div
+          class="flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-3.5 h-3.5 text-green-500"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span class="hidden sm:inline">Secure Checkout</span>
+          <span class="sm:hidden">Secure</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════════════════ VIEW 1: CHECKOUT ═══════════════════════════ -->
+    <div id="view-checkout">
+      <!-- Hero banner -->
+      <div
+        class="bg-gradient-to-r from-brand-700 via-brand-600 to-brand-500 text-white py-4 px-4"
+      >
+        <div
+          class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-sm"
+        >
+          <div
+            class="flex items-center gap-6 flex-wrap justify-center sm:justify-start"
+          >
+            <div class="flex items-center gap-2">
+              <svg
+                viewBox="0 0 24 24"
+                class="w-4 h-4 text-accent-400"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+              <span class="opacity-90">Free delivery on orders over ৳500</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <svg
+                viewBox="0 0 24 24"
+                class="w-4 h-4 text-green-300"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span class="opacity-90">100% authentic products</span>
+            </div>
+          </div>
+          <div
+            class="badge-bounce bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/30"
+          >
+            Limited Stock — Order Now!
+          </div>
+        </div>
+      </div>
+
+      <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
+        <div
+          class="lg:grid lg:grid-cols-[1fr_400px] lg:gap-8 space-y-6 lg:space-y-0"
+        >
+          <!-- LEFT: Form -->
+          <div class="space-y-5">
+            <!-- Delivery Info -->
+            <section
+              class="bg-white rounded-2xl shadow-card overflow-hidden animate-slide-up"
+            >
+              <div
+                class="px-5 py-4 border-b border-slate-100 flex items-center gap-3"
+              >
+                <div
+                  class="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center shrink-0"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 text-brand-600"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M20 10c0 6-8 13-8 13s-8-7-8-13a8 8 0 0116 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="font-bold text-slate-800 text-base leading-tight">
+                    Delivery Information
+                  </h2>
+                  <p class="text-xs text-slate-400 mt-0.5">
+                    We'll deliver to this address
+                  </p>
+                </div>
+              </div>
+              <form id="orderForm" class="px-5 py-5 space-y-4" novalidate>
+                <!-- Full Name -->
+                <div>
+                  <label
+                    for="fullName"
+                    class="block text-sm font-semibold text-slate-700 mb-1.5"
+                    >Full Name <span class="text-red-500">*</span></label
+                  >
+                  <div class="relative">
+                    <span
+                      class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none"
+                      ><svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-slate-400"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                        <circle cx="12" cy="7" r="4" /></svg
+                    ></span>
+                    <input
+                      type="text"
+                      id="fullName"
+                      name="fullName"
+                      placeholder="e.g. Rahim Uddin"
+                      autocomplete="name"
+                      class="form-input w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 bg-slate-50 transition-all hover:border-slate-300"
+                    />
+                  </div>
+                  <p
+                    class="err-msg text-xs text-red-500 mt-1 hidden"
+                    id="err-fullName"
+                  >
+                    Please enter your full name.
+                  </p>
+                </div>
+                <!-- Phone -->
+                <div>
+                  <label
+                    for="phone"
+                    class="block text-sm font-semibold text-slate-700 mb-1.5"
+                    >Phone Number <span class="text-red-500">*</span></label
+                  >
+                  <div class="relative">
+                    <span
+                      class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none"
+                      ><svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-slate-400"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"
+                        /></svg
+                    ></span>
+                    <span
+                      class="absolute inset-y-0 left-10 flex items-center pointer-events-none"
+                      ><span
+                        class="text-sm text-slate-500 font-medium border-r border-slate-200 pr-2.5"
+                        >+880</span
+                      ></span
+                    >
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      placeholder="Phone number"
+                      autocomplete="tel"
+                      maxlength="11"
+                      class="form-input w-full pl-[88px] pr-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 bg-slate-50 transition-all hover:border-slate-300"
+                    />
+                  </div>
+                  <p
+                    class="err-msg text-xs text-red-500 mt-1 hidden"
+                    id="err-phone"
+                  >
+                    Please enter a valid phone number (digits only).
+                  </p>
+                </div>
+                <!-- Address -->
+                <div>
+                  <label
+                    for="address"
+                    class="block text-sm font-semibold text-slate-700 mb-1.5"
+                    >Delivery Address <span class="text-red-500">*</span></label
+                  >
+                  <div class="relative">
+                    <span
+                      class="absolute top-3 left-0 flex items-start pl-3.5 pointer-events-none"
+                      ><svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-slate-400 mt-0.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M3 9h18M9 21V9" /></svg
+                    ></span>
+                    <textarea
+                      id="address"
+                      name="address"
+                      rows="3"
+                      placeholder="House/Flat No, Road No, Area, District"
+                      autocomplete="street-address"
+                      class="form-input w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 bg-slate-50 transition-all hover:border-slate-300 resize-none"
+                    ></textarea>
+                  </div>
+                  <p
+                    class="err-msg text-xs text-red-500 mt-1 hidden"
+                    id="err-address"
+                  >
+                    Please enter your delivery address.
+                  </p>
+                </div>
+                <!-- Note -->
+                <div>
+                  <label
+                    for="note"
+                    class="block text-sm font-medium text-slate-600 mb-1.5"
+                    >Order Note
+                    <span class="text-slate-400 font-normal"
+                      >(optional)</span
+                    ></label
+                  >
+                  <input
+                    type="text"
+                    id="note"
+                    name="note"
+                    placeholder="Any special instructions for delivery..."
+                    class="form-input w-full px-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 bg-slate-50 transition-all hover:border-slate-300"
+                  />
+                </div>
+              </form>
+            </section>
+
+            <!-- Payment Method -->
+            <section
+              class="bg-white rounded-2xl shadow-card overflow-hidden animate-slide-up"
+              style="animation-delay: 0.08s"
+            >
+              <div
+                class="px-5 py-4 border-b border-slate-100 flex items-center gap-3"
+              >
+                <div
+                  class="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center shrink-0"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 text-brand-600"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                    <line x1="1" y1="10" x2="23" y2="10" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="font-bold text-slate-800 text-base leading-tight">
+                    Payment Method
+                  </h2>
+                  <p class="text-xs text-slate-400 mt-0.5">
+                    Choose how you'd like to pay
+                  </p>
+                </div>
+              </div>
+              <div class="px-5 py-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="pay-card">
+                  <input
+                    type="radio"
+                    name="payment"
+                    id="pay-cod"
+                    value="COD"
+                    checked
+                  /><label for="pay-cod"
+                    ><div class="pay-dot"></div>
+                    <div
+                      class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center shrink-0"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-green-600"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <rect x="2" y="6" width="20" height="12" rx="2" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M6 12h.01M18 12h.01" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-sm text-slate-800">
+                        Cash on Delivery
+                      </p>
+                      <p class="text-xs text-slate-400 truncate">
+                        Pay when you receive
+                      </p>
+                    </div></label
+                  >
+                </div>
+                <div class="pay-card">
+                  <input
+                    type="radio"
+                    name="payment"
+                    id="pay-bkash"
+                    value="bKash"
+                  /><label for="pay-bkash"
+                    ><div class="pay-dot"></div>
+                    <div
+                      class="w-8 h-8 rounded-lg bg-pink-50 flex items-center justify-center shrink-0"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-pink-600"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                        <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-sm text-slate-800">bKash</p>
+                      <p class="text-xs text-slate-400 truncate">
+                        Mobile banking
+                      </p>
+                    </div></label
+                  >
+                </div>
+                <div class="pay-card">
+                  <input
+                    type="radio"
+                    name="payment"
+                    id="pay-nagad"
+                    value="Nagad"
+                  /><label for="pay-nagad"
+                    ><div class="pay-dot"></div>
+                    <div
+                      class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center shrink-0"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-orange-500"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M8 12h8M12 8v8" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-sm text-slate-800">Nagad</p>
+                      <p class="text-xs text-slate-400 truncate">
+                        Mobile banking
+                      </p>
+                    </div></label
+                  >
+                </div>
+                <div class="pay-card">
+                  <input
+                    type="radio"
+                    name="payment"
+                    id="pay-rocket"
+                    value="Rocket"
+                  /><label for="pay-rocket"
+                    ><div class="pay-dot"></div>
+                    <div
+                      class="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center shrink-0"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="w-5 h-5 text-purple-500"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          d="M12 2c-1.5 4-2 7-2 10 0 2 .5 3.5 2 4s2-1 2-4c0-3-.5-6-2-10z"
+                        />
+                        <path
+                          d="M8.5 14c-1.5 1-2.5 2-3 3.5L12 20l6.5-2.5c-.5-1.5-1.5-2.5-3-3.5"
+                        />
+                        <circle cx="12" cy="10" r="1.5" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-sm text-slate-800">Rocket</p>
+                      <p class="text-xs text-slate-400 truncate">
+                        Dutch-Bangla mobile
+                      </p>
+                    </div></label
+                  >
+                </div>
+              </div>
+              <div
+                class="mx-5 mb-5 bg-green-50 border border-green-100 rounded-xl p-3.5 flex items-start gap-3"
+                id="codInfo"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-4 h-4 text-green-500 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <p class="text-xs text-green-700 leading-relaxed">
+                  <strong>Cash on Delivery:</strong> No advance payment needed.
+                  Pay in cash when your order arrives.
+                </p>
+              </div>
+            </section>
+
+            <!-- Trust badges -->
+            <div
+              class="grid grid-cols-3 gap-3 animate-slide-up"
+              style="animation-delay: 0.16s"
+            >
+              <div
+                class="bg-white rounded-xl shadow-card p-3.5 flex flex-col items-center gap-2 text-center"
+              >
+                <div
+                  class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 text-blue-500"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </div>
+                <p class="text-xs font-semibold text-slate-700">Secure Order</p>
+              </div>
+              <div
+                class="bg-white rounded-xl shadow-card p-3.5 flex flex-col items-center gap-2 text-center"
+              >
+                <div
+                  class="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 text-green-500"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2v-1"
+                    />
+                    <path
+                      d="M11 8V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l4-4"
+                    />
+                  </svg>
+                </div>
+                <p class="text-xs font-semibold text-slate-700">24/7 Support</p>
+              </div>
+              <div
+                class="bg-white rounded-xl shadow-card p-3.5 flex flex-col items-center gap-2 text-center"
+              >
+                <div
+                  class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 text-accent-500"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M1 3h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.95-1.57L23 6H6"
+                    />
+                    <circle cx="9" cy="21" r="1" fill="currentColor" />
+                    <circle cx="20" cy="21" r="1" fill="currentColor" />
+                  </svg>
+                </div>
+                <p class="text-xs font-semibold text-slate-700">Easy Returns</p>
+              </div>
+            </div>
+          </div>
+          <!-- /LEFT -->
+
+          <!-- RIGHT: Order Summary -->
+          <aside class="space-y-4">
+            <!-- Products -->
+            <section
+              class="bg-white rounded-2xl shadow-card overflow-hidden animate-slide-up"
+              style="animation-delay: 0.04s"
+            >
+              <div
+                class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="w-5 h-5 text-brand-600"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"
+                      />
+                      <line x1="3" y1="6" x2="21" y2="6" />
+                      <path d="M16 10a4 4 0 01-8 0" />
+                    </svg>
+                  </div>
+                  <h2 class="font-bold text-slate-800 text-base">Your Order</h2>
+                </div>
+                <span
+                  class="bg-brand-500 text-white text-xs font-bold px-2.5 py-1 rounded-full"
+                  id="itemCount"
+                  >3 items</span
+                >
+              </div>
+              <div class="px-5 py-4 space-y-4" id="productList"></div>
+            </section>
+
+            <!-- Pricing -->
+            <section
+              class="bg-white rounded-2xl shadow-card overflow-hidden animate-slide-up"
+              style="animation-delay: 0.1s"
+            >
+              <div class="px-5 py-4 border-b border-slate-100">
+                <h2 class="font-bold text-slate-800 text-base">
+                  Price Details
+                </h2>
+              </div>
+              <div
+                class="px-5 py-4 space-y-3 text-sm"
+                id="pricingBreakdown"
+              ></div>
+            </section>
+
+            <!-- Coupon -->
+            <div
+              class="bg-white rounded-2xl shadow-card px-5 py-4 animate-slide-up"
+              style="animation-delay: 0.14s"
+            >
+              <label class="block text-sm font-semibold text-slate-700 mb-2.5"
+                >Coupon Code</label
+              >
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="couponInput"
+                  placeholder="Enter promo code"
+                  class="form-input flex-1 px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 bg-slate-50 transition-all"
+                />
+                <button
+                  onclick="applyCoupon()"
+                  class="shrink-0 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+                >
+                  Apply
+                </button>
+              </div>
+              <p id="couponMsg" class="text-xs mt-2 hidden"></p>
+            </div>
+
+            <!-- CTA -->
+            <div
+              class="sticky bottom-4 z-30 animate-slide-up"
+              style="animation-delay: 0.18s"
+            >
+              <button
+                id="placeOrderBtn"
+                onclick="handlePlaceOrder()"
+                class="w-full bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-bold text-base py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-[.98] flex items-center justify-center gap-3 select-none"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <span id="btnLabel">Place Order</span>
+                <div
+                  id="btnSpinner"
+                  class="hidden w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"
+                ></div>
+              </button>
+              <p
+                class="text-center text-xs text-slate-400 mt-2 flex items-center justify-center gap-1.5"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0110 0v4" />
+                </svg>
+                Your data is encrypted and secure
+              </p>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <!-- /view-checkout -->
+
+    <!-- ═══════════════════════════ VIEW 2: CALL STAGE ═══════════════════════════ -->
+    <div id="view-call" class="view-hidden">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 lg:py-10">
+        <!-- Page header -->
+        <div
+          class="flex flex-wrap items-start justify-between gap-3 mb-6 animate-slide-up"
+        >
+          <div>
+            <p
+              class="text-xs text-brand-600 font-bold uppercase tracking-widest mb-1"
+            >
+              Step 3 — Voice Verification
+            </p>
+            <h1 class="text-2xl font-extrabold text-slate-800 leading-tight">
+              Order Confirmation Call
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">
+              Your order is being verified via automated voice call
+            </p>
+          </div>
+          <div
+            id="callStatusBadge"
+            class="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-full border bg-amber-50 border-amber-200 text-amber-700 transition-all"
+          >
+            <span
+              id="callStatusDot"
+              class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"
+            ></span>
+            <span id="callStatusText">Initiating call...</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+          <!-- LEFT: Phone animation + progress -->
+          <div class="space-y-5 order-2 lg:order-1">
+            <!-- Phone animation card -->
+            <div
+              class="bg-white rounded-2xl shadow-card p-6 text-center animate-slide-up"
+              style="animation-delay: 0.06s"
+            >
+              <div class="relative flex items-center justify-center h-44 mb-4">
+                <div
+                  id="ringEl1"
+                  class="absolute w-36 h-36 rounded-full border-2 border-brand-200 opacity-0 transition-opacity duration-500"
+                ></div>
+                <div
+                  id="ringEl2"
+                  class="absolute w-28 h-28 rounded-full border-2 border-brand-300 opacity-0 transition-opacity duration-500"
+                ></div>
+                <div
+                  id="ringEl3"
+                  class="absolute w-20 h-20 rounded-full border-2 border-brand-400 opacity-0 transition-opacity duration-500"
+                ></div>
+                <div
+                  id="phoneCircle"
+                  class="relative w-24 h-24 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-2xl transition-all duration-500 animate-pulse"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-11 h-11 text-white"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <p
+                class="text-slate-400 text-xs font-semibold uppercase tracking-widest"
+              >
+                Now Calling
+              </p>
+              <p
+                class="font-extrabold text-slate-800 text-2xl mt-1.5 tracking-wide"
+                id="callDisplayPhone"
+              >
+                +880 01XXXXXXXXX
+              </p>
+              <p class="text-slate-500 text-sm mt-1" id="callDisplayName">
+                Customer
+              </p>
+              <div
+                class="mt-4 flex items-center justify-center gap-3 flex-wrap"
+              >
+                <div
+                  class="inline-flex items-center gap-2 bg-slate-50 rounded-full px-3 py-1.5 border border-slate-200"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-3.5 h-3.5 text-slate-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span
+                    class="text-xs font-mono font-medium text-slate-500"
+                    id="elapsedTimer"
+                    >00:00</span
+                  >
+                </div>
+                <div
+                  class="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-50 rounded-full px-3 py-1.5 border border-slate-200"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-3.5 h-3.5 text-green-500"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  Encrypted call
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress steps -->
+            <div
+              class="bg-white rounded-2xl shadow-card px-5 py-5 animate-slide-up"
+              style="animation-delay: 0.1s"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <h3
+                  class="text-sm font-bold text-slate-700 uppercase tracking-wide"
+                >
+                  Call Progress
+                </h3>
+                <span class="text-xs text-slate-400"
+                  >via NextGenSwitch API</span
+                >
+              </div>
+              <div id="progressSteps"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Instructions + Demo + NGS -->
+          <div class="space-y-5 order-1 lg:order-2">
+            <!-- DTMF instructions -->
+            <div
+              class="bg-white rounded-2xl shadow-card overflow-hidden animate-slide-up"
+              style="animation-delay: 0.04s"
+            >
+              <div class="px-5 py-4 border-b border-slate-100">
+                <h2 class="font-extrabold text-slate-800 text-lg leading-tight">
+                  Pick Up &amp; Press a Key
+                </h2>
+                <p class="text-sm text-slate-400 mt-0.5">
+                  Listen to the automated message and respond:
+                </p>
+              </div>
+              <div class="p-4 space-y-3">
+                <!-- Press 1 — Confirm -->
+                <div
+                  id="dtmf-card-1"
+                  class="dtmf-card flex items-center gap-3.5 p-4 rounded-xl border-2 border-slate-100 bg-slate-50 cursor-default"
+                >
+                  <div
+                    class="w-14 h-14 rounded-2xl bg-white border-2 border-green-200 shadow-sm flex flex-col items-center justify-center shrink-0"
+                  >
+                    <span
+                      class="text-xs text-slate-400 font-medium leading-none"
+                      >press</span
+                    >
+                    <span
+                      class="text-3xl font-black text-green-600 leading-tight"
+                      >1</span
+                    >
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-bold text-slate-800 flex items-center gap-2">
+                      Confirm Order<svg
+                        viewBox="0 0 24 24"
+                        class="w-4 h-4 text-green-500 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </p>
+                    <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                      Order will be processed and dispatched for delivery within
+                      3–5 days
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Press 2 — Cancel -->
+                <div
+                  id="dtmf-card-2"
+                  class="dtmf-card flex items-center gap-3.5 p-4 rounded-xl border-2 border-slate-100 bg-slate-50 cursor-default"
+                >
+                  <div
+                    class="w-14 h-14 rounded-2xl bg-white border-2 border-red-200 shadow-sm flex flex-col items-center justify-center shrink-0"
+                  >
+                    <span
+                      class="text-xs text-slate-400 font-medium leading-none"
+                      >press</span
+                    >
+                    <span class="text-3xl font-black text-red-600 leading-tight"
+                      >2</span
+                    >
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-bold text-slate-800 flex items-center gap-2">
+                      Cancel Order<svg
+                        viewBox="0 0 24 24"
+                        class="w-4 h-4 text-red-400 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </p>
+                    <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                      Order will be cancelled immediately with no charges
+                      applied
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Press 0 — Support -->
+                <div
+                  id="dtmf-card-0"
+                  class="dtmf-card flex items-center gap-3.5 p-4 rounded-xl border-2 border-slate-100 bg-slate-50 cursor-default"
+                >
+                  <div
+                    class="w-14 h-14 rounded-2xl bg-white border-2 border-blue-200 shadow-sm flex flex-col items-center justify-center shrink-0"
+                  >
+                    <span
+                      class="text-xs text-slate-400 font-medium leading-none"
+                      >press</span
+                    >
+                    <span
+                      class="text-3xl font-black text-blue-600 leading-tight"
+                      >0</span
+                    >
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-bold text-slate-800 flex items-center gap-2">
+                      Talk to Support<svg
+                        viewBox="0 0 24 24"
+                        class="w-4 h-4 text-blue-400 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          d="M15.05 5A5 5 0 0119 8.95M15.05 1A9 9 0 0123 8.94m-1 7.98v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 1 1 0 01-.23-.15"
+                        />
+                        <path
+                          d="M3.07 10.75A19.5 19.5 0 012 2h3a2 2 0 012 1.72c.127.96.361 1.9.7 2.81a2 2 0 01-.45 2.11L6.09 9.91"
+                        />
+                      </svg>
+                    </p>
+                    <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                      Get connected to a live customer service agent for
+                      assistance
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Demo Mode -->
+            <div
+              id="demoSection"
+              class="view-hidden animate-slide-up"
+              style="animation-delay: 0.08s"
+            >
+              <div
+                class="bg-amber-50 border-2 border-amber-200 rounded-2xl overflow-hidden"
+              >
+                <div
+                  class="px-4 py-3 bg-amber-100 border-b border-amber-200 flex items-center gap-2.5"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-4 h-4 text-amber-600 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4M12 16h.01" />
+                  </svg>
+                  <span class="text-sm font-bold text-amber-800"
+                    >Demo Mode — Simulate Customer Response</span
+                  >
+                </div>
+                <div class="px-4 py-4">
+                  <p class="text-xs text-amber-700 mb-3 leading-relaxed">
+                    NextGenSwitch is not configured. Click a button below to
+                    simulate the customer pressing that key on their phone:
+                  </p>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <button
+                      onclick="simulateDigit('1')"
+                      id="demo-btn-1"
+                      class="flex flex-col items-center gap-1.5 bg-green-500 hover:bg-green-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-2 rounded-xl transition-all active:scale-95"
+                    >
+                      <span class="text-2xl font-black leading-none">1</span
+                      ><span class="text-xs font-semibold">Confirm</span>
+                    </button>
+                    <button
+                      onclick="simulateDigit('2')"
+                      id="demo-btn-2"
+                      class="flex flex-col items-center gap-1.5 bg-red-500 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-2 rounded-xl transition-all active:scale-95"
+                    >
+                      <span class="text-2xl font-black leading-none">2</span
+                      ><span class="text-xs font-semibold">Cancel</span>
+                    </button>
+                    <button
+                      onclick="simulateDigit('0')"
+                      id="demo-btn-0"
+                      class="flex flex-col items-center gap-1.5 bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-2 rounded-xl transition-all active:scale-95"
+                    >
+                      <span class="text-2xl font-black leading-none">0</span
+                      ><span class="text-xs font-semibold">Support</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- NextGenSwitch branding + how it works -->
+            <div
+              class="bg-white rounded-2xl shadow-card overflow-hidden animate-slide-up"
+              style="animation-delay: 0.12s"
+            >
+              <div
+                class="px-5 py-3.5 bg-gradient-to-r from-brand-800 to-brand-600 flex items-center justify-between"
+              >
+                <div class="flex items-center gap-2.5">
+                  <div
+                    class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="w-5 h-5 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-white font-bold text-sm leading-none">
+                      NextGenSwitch
+                    </p>
+                    <p class="text-brand-300 text-xs mt-0.5">
+                      Programmable Voice API
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href="https://nextgenswitch.com/docs/programmable-voice-api/"
+                  target="_blank"
+                  rel="noopener"
+                  class="text-xs text-brand-200 hover:text-white font-semibold underline underline-offset-2 transition-colors"
+                  >View Docs</a
+                >
+              </div>
+              <div class="px-5 py-4">
+                <p class="font-bold text-slate-700 mb-3">
+                  How This Verification Works
+                </p>
+                <div class="space-y-2.5 text-xs text-slate-600">
+                  <div class="flex items-start gap-2.5">
+                    <span
+                      class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                      >1</span
+                    >
+                    <p>
+                      Customer places order → ABC shop sends
+                      <code class="bg-slate-100 px-1 py-0.5 rounded font-mono"
+                        >POST /api/v1/call</code
+                      >
+                      to NextGenSwitch
+                    </p>
+                  </div>
+                  <div class="flex items-start gap-2.5">
+                    <span
+                      class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                      >2</span
+                    >
+                    <p>
+                      NGS initiates an outbound call to the customer's phone
+                      number
+                    </p>
+                  </div>
+                  <div class="flex items-start gap-2.5">
+                    <span
+                      class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                      >3</span
+                    >
+                    <p>
+                      The
+                      <code class="bg-slate-100 px-1 py-0.5 rounded font-mono"
+                        >&lt;Gather&gt;</code
+                      >
+                      verb plays a TTS voice message &amp; waits for DTMF input
+                    </p>
+                  </div>
+                  <div class="flex items-start gap-2.5">
+                    <span
+                      class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                      >4</span
+                    >
+                    <p>
+                      Customer presses a key → NGS fires the
+                      <code class="bg-slate-100 px-1 py-0.5 rounded font-mono"
+                        >action</code
+                      >
+                      webhook with
+                      <code class="bg-slate-100 px-1 py-0.5 rounded font-mono"
+                        >Digits</code
+                      >
+                    </p>
+                  </div>
+                  <div class="flex items-start gap-2.5">
+                    <span
+                      class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5"
+                      >5</span
+                    >
+                    <p>
+                      ABC shop backend processes the digit and updates order
+                      status in real-time
+                    </p>
+                  </div>
+                </div>
+                <!-- XML snippet -->
+                <div class="bg-slate-900 rounded-xl p-3.5 mt-4 overflow-x-auto">
+                  <p
+                    class="text-slate-400 text-xs font-mono leading-loose whitespace-pre"
+                  >
+                    <span class="text-blue-400">&lt;Gather</span>
+                    <span class="text-green-400">action</span
+                    ><span class="text-white">=</span
+                    ><span class="text-amber-300">"…/api/voice/dtmf"</span>
+                    <span class="text-green-400">numDigits</span
+                    ><span class="text-white">=</span
+                    ><span class="text-amber-300">"1"</span>
+                    <span class="text-green-400">timeout</span
+                    ><span class="text-white">=</span
+                    ><span class="text-amber-300">"15"</span
+                    ><span class="text-blue-400">&gt;</span>
+                    <span class="text-blue-400">&lt;Say&gt;</span
+                    ><span class="text-white"
+                      >Press 1 to confirm, 2 to cancel, 0 for support.</span
+                    ><span class="text-blue-400">&lt;/Say&gt;</span>
+                    <span class="text-blue-400">&lt;/Gather&gt;</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- /RIGHT -->
+        </div>
+      </div>
+    </div>
+    <!-- /view-call -->
+
+    <!-- ═══════════════════════════ RESULT OVERLAY ═══════════════════════════ -->
+    <div
+      id="result-overlay"
+      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl shadow-2xl max-w-md w-full mx-auto overflow-hidden animate-slide-up"
+      >
+        <!-- CONFIRMED -->
+        <div id="result-confirmed" class="hidden">
+          <div class="h-2 bg-gradient-to-r from-green-400 to-emerald-500"></div>
+          <div class="px-6 py-8 text-center">
+            <div class="relative inline-flex items-center justify-center mb-5">
+              <div
+                class="absolute w-20 h-20 rounded-full bg-green-100 animate-pulse-ring"
+              ></div>
+              <div
+                class="relative w-16 h-16 rounded-full bg-green-500 flex items-center justify-center shadow-lg"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-8 h-8 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-2">
+              Order Confirmed!
+            </h2>
+            <p class="text-slate-500 text-sm mb-5">
+              You confirmed via voice call. Your order is now being processed
+              and will be dispatched soon.
+            </p>
+            <div
+              class="bg-slate-50 rounded-2xl p-4 mb-5 text-left space-y-2.5 text-sm"
+            >
+              <div class="flex justify-between">
+                <span class="text-slate-500">Order ID</span
+                ><span class="font-bold font-mono text-slate-800" id="r-orderId"
+                  >—</span
+                >
+              </div>
+              <div class="border-t border-slate-100"></div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Customer</span
+                ><span class="font-semibold text-slate-700" id="r-name">—</span>
+              </div>
+              <div class="border-t border-slate-100"></div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Total Paid</span
+                ><span
+                  class="font-extrabold text-brand-600 text-base"
+                  id="r-total"
+                  >—</span
+                >
+              </div>
+              <div class="border-t border-slate-100"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500">Verified via</span
+                ><span
+                  class="flex items-center gap-1.5 font-semibold text-green-600"
+                  ><svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+                    <path
+                      d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+                    /></svg
+                  >Voice Call (DTMF)</span
+                >
+              </div>
+              <div class="border-t border-slate-100"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-500">Est. Delivery</span
+                ><span class="font-semibold text-slate-700"
+                  >3–5 business days</span
+                >
+              </div>
+            </div>
+            <div class="mb-5">
+              <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+                <span>Confirmed</span><span>Processing</span><span>Shipped</span
+                ><span>Delivered</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div
+                  class="h-full w-1/4 bg-gradient-to-r from-green-500 to-emerald-400 rounded-full"
+                ></div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button
+                onclick="resetToCheckout()"
+                class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-3 rounded-xl transition-colors"
+              >
+                New Order
+              </button>
+              <button
+                onclick="window.print()"
+                class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="6 9 6 2 18 2 18 9" />
+                  <path
+                    d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"
+                  />
+                  <rect x="6" y="14" width="12" height="8" /></svg
+                >Print Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CANCELLED -->
+        <div id="result-cancelled" class="hidden">
+          <div class="h-2 bg-gradient-to-r from-red-400 to-rose-500"></div>
+          <div class="px-6 py-8 text-center">
+            <div
+              class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-5 shadow-sm"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-8 h-8 text-red-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-2">
+              Order Cancelled
+            </h2>
+            <p class="text-slate-500 text-sm mb-5">
+              You pressed <strong>2</strong> to cancel. Your order has been
+              cancelled and no payment will be charged.
+            </p>
+            <div
+              class="bg-red-50 border border-red-100 rounded-xl p-3.5 mb-5 text-sm text-red-700 text-left"
+            >
+              If this was a mistake, you can place a new order at any time.
+            </div>
+            <div class="flex gap-3">
+              <a
+                href="/"
+                class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-3 rounded-xl transition-colors text-center"
+                >Go Home</a
+              >
+              <button
+                onclick="resetToCheckout()"
+                class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold text-sm py-3 rounded-xl transition-colors"
+              >
+                Place New Order
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSFERRED -->
+        <div id="result-transferred" class="hidden">
+          <div class="h-2 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
+          <div class="px-6 py-8 text-center">
+            <div class="relative inline-flex items-center justify-center mb-5">
+              <div
+                class="absolute w-20 h-20 rounded-full bg-blue-100 animate-pulse"
+              ></div>
+              <div
+                class="relative w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center shadow-lg"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-8 h-8 text-white"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+                  />
+                </svg>
+              </div>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-2">
+              Connecting to Support
+            </h2>
+            <p class="text-slate-500 text-sm mb-5">
+              You pressed <strong>0</strong>. A customer service representative
+              is joining your call now.
+            </p>
+            <div
+              class="bg-blue-50 border border-blue-100 rounded-xl p-3.5 mb-5 flex items-center gap-3"
+            >
+              <div class="flex gap-1 shrink-0">
+                <span
+                  class="w-2 h-2 rounded-full bg-blue-400 animate-bounce"
+                  style="animation-delay: 0s"
+                ></span>
+                <span
+                  class="w-2 h-2 rounded-full bg-blue-400 animate-bounce"
+                  style="animation-delay: 0.15s"
+                ></span>
+                <span
+                  class="w-2 h-2 rounded-full bg-blue-400 animate-bounce"
+                  style="animation-delay: 0.3s"
+                ></span>
+              </div>
+              <p class="text-sm text-blue-700 font-medium">
+                Please stay on the line. Support agent connecting...
+              </p>
+            </div>
+            <button
+              onclick="resetToCheckout()"
+              class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 rounded-xl transition-colors"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+
+        <!-- NO ANSWER / FAILED -->
+        <div id="result-no_answer" class="hidden">
+          <div class="h-2 bg-gradient-to-r from-amber-400 to-orange-400"></div>
+          <div class="px-6 py-8 text-center">
+            <div
+              class="w-16 h-16 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center mx-auto mb-5"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-8 h-8 text-amber-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-800 mb-2">
+              Call Not Answered
+            </h2>
+            <p class="text-slate-500 text-sm mb-5">
+              We couldn't complete the confirmation call. This may be due to a
+              busy line, no answer, or network issue.
+            </p>
+            <div
+              class="bg-amber-50 border border-amber-100 rounded-xl p-3.5 mb-5 text-sm text-amber-700 text-left space-y-1"
+            >
+              <p class="font-semibold mb-1">What you can do:</p>
+              <p>• Ensure your phone is available and try again</p>
+              <p>• Verify your number is correct</p>
+              <p>• Contact our support team for manual confirmation</p>
+            </div>
+            <div class="flex gap-3">
+              <button
+                onclick="resetToCheckout()"
+                class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-3 rounded-xl"
+              >
+                New Order
+              </button>
+              <button
+                onclick="retryCall()"
+                class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm py-3 rounded-xl flex items-center justify-center gap-2"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" /></svg
+                >Retry Call
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /result-overlay -->
+
+    <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+    <footer class="mt-10 bg-white border-t border-slate-200 py-6 px-4">
+      <div
+        class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400"
+      >
+        <div class="flex items-center gap-2">
+          <div
+            class="w-6 h-6 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              class="w-3.5 h-3.5 text-white"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+          </div>
+          <span class="font-semibold text-slate-600">ABC shop</span>
+        </div>
+        <p class="text-center">
+          &copy; 2026 ABC shop. All rights reserved. &nbsp;|&nbsp;<a
+            href="#"
+            class="hover:text-brand-500 transition-colors"
+            >Privacy Policy</a
+          >
+          &nbsp;|&nbsp;<a
+            href="#"
+            class="hover:text-brand-500 transition-colors"
+            >Terms</a
+          >
+        </p>
+        <div class="flex items-center gap-2 text-xs">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-3.5 h-3.5 text-green-500"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0110 0v4" />
+          </svg>
+          SSL Secured
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+    <script>
+      "use strict";
+
+      // ─── Dummy products ────────────────────────────────────────────────────────
+      const PRODUCTS = [
+        {
+          id: 1,
+          name: "Premium Cotton Polo T-Shirt",
+          variant: "Navy Blue / L",
+          sku: "PLO-NB-L",
+          qty: 2,
+          originalPrice: 850,
+          price: 649,
+          category: "Clothing",
+        },
+        {
+          id: 2,
+          name: "Smart Fitness Wristband",
+          variant: "Black / One Size",
+          sku: "FIT-BK-OS",
+          qty: 1,
+          originalPrice: 1800,
+          price: 1299,
+          category: "Electronics",
+        },
+        {
+          id: 3,
+          name: "Leather Minimalist Wallet",
+          variant: "Dark Brown",
+          sku: "WAL-DB-01",
+          qty: 1,
+          originalPrice: 750,
+          price: 549,
+          category: "Accessories",
+        },
+      ];
+      const DELIVERY_FEE = 60;
+      const COUPON_CODE = "SHOPBD20";
+      const COUPON_PCT = 0.2;
+      let couponApplied = false;
+      let couponDiscount = 0;
+
+      // ─── Global call state ─────────────────────────────────────────────────────
+      let currentOrderId = null;
+      let currentOrderData = {};
+      let isDemoMode = false;
+      let pollTimer = null;
+      let timerInterval = null;
+      let pollCount = 0;
+      let callStartTime = null;
+
+      // ─── Status config ─────────────────────────────────────────────────────────
+      const STATUS_CFG = {
+        awaiting_call: { step: 2, label: "Initiating call...", badge: "amber" },
+        call_initiated: {
+          step: 2,
+          label: "Connecting to network...",
+          badge: "amber",
+        },
+        ringing: { step: 3, label: "Phone ringing...", badge: "orange" },
+        answered: { step: 4, label: "Call connected", badge: "green" },
+        confirmed: { step: 5, label: "Order confirmed", badge: "green" },
+        cancelled: { step: 5, label: "Order cancelled", badge: "red" },
+        transferred: {
+          step: 5,
+          label: "Transferring to support...",
+          badge: "blue",
+        },
+        no_answer: { step: 5, label: "No answer", badge: "amber" },
+        failed: { step: 5, label: "Call failed", badge: "red" },
+      };
+
+      const STEPS = [
+        { label: "Order Placed", sub: "Received by ABC shop" },
+        { label: "Call Initiated", sub: "Outbound call via NextGenSwitch" },
+        { label: "Phone Ringing", sub: "Awaiting customer answer" },
+        { label: "Call Answered", sub: "Waiting for DTMF key press" },
+        {
+          label: "Response Received",
+          sub: "Order status updated in real-time",
+        },
+      ];
+
+      const BADGE_CLASSES = {
+        amber: "bg-amber-50 border-amber-200 text-amber-700",
+        orange: "bg-orange-50 border-orange-200 text-orange-700",
+        green: "bg-green-50 border-green-200 text-green-700",
+        red: "bg-red-50 border-red-200 text-red-700",
+        blue: "bg-blue-50 border-blue-200 text-blue-700",
+      };
+      const DOT_CLASSES = {
+        amber: "bg-amber-400",
+        orange: "bg-orange-400",
+        green: "bg-green-500",
+        red: "bg-red-500",
+        blue: "bg-blue-500",
+      };
+
+      // ─── Product category SVGs ─────────────────────────────────────────────────
+      const CAT_COLORS = {
+        Clothing: { bg: "#dbeafe", stroke: "#3b82f6" },
+        Electronics: { bg: "#dcfce7", stroke: "#22c55e" },
+        Accessories: { bg: "#fef9c3", stroke: "#eab308" },
+      };
+      function productSVG(cat) {
+        const c = CAT_COLORS[cat] || { bg: "#f1f5f9", stroke: "#64748b" };
+        const icons = {
+          Clothing: `<path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.86H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.86l.58-3.57a2 2 0 00-1.34-2.23z" fill="none" stroke="${c.stroke}" stroke-width="1.3"/>`,
+          Electronics: `<rect x="5" y="2" width="14" height="20" rx="2" fill="none" stroke="${c.stroke}" stroke-width="1.3"/><line x1="12" y1="18" x2="12.01" y2="18" stroke="${c.stroke}" stroke-width="2" stroke-linecap="round"/>`,
+          Accessories: `<path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" fill="none" stroke="${c.stroke}" stroke-width="1.3"/>`,
+        };
+        return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><rect width="24" height="24" rx="4" fill="${c.bg}"/>${icons[cat] || ""}</svg>`;
+      }
+
+      // ─── Render products ───────────────────────────────────────────────────────
+      function renderProducts() {
+        const container = document.getElementById("productList");
+        document.getElementById("itemCount").textContent =
+          PRODUCTS.reduce((a, p) => a + p.qty, 0) + " items";
+        container.innerHTML = PRODUCTS.map(
+          (p, i) => `
+    <div class="flex gap-3.5 ${i < PRODUCTS.length - 1 ? "pb-4 border-b border-slate-100" : ""}">
+      <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-slate-100">${productSVG(p.category)}</div>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold text-slate-800 text-sm leading-tight truncate">${p.name}</p>
+        <p class="text-xs text-slate-400 mt-0.5 truncate">${p.variant}</p>
+        <div class="flex items-center justify-between mt-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-brand-600 text-sm">৳${(p.price * p.qty).toLocaleString()}</span>
+            ${p.originalPrice > p.price ? `<span class="text-xs text-slate-400 line-through">৳${(p.originalPrice * p.qty).toLocaleString()}</span>` : ""}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="bg-slate-100 text-slate-600 text-xs font-medium px-2 py-0.5 rounded-md">Qty: ${p.qty}</span>
+            ${p.originalPrice > p.price ? `<span class="bg-red-50 text-red-500 text-xs font-semibold px-2 py-0.5 rounded-md">-${Math.round((1 - p.price / p.originalPrice) * 100)}%</span>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>`,
+        ).join("");
+      }
+
+      function getSubtotal() {
+        return PRODUCTS.reduce((s, p) => s + p.price * p.qty, 0);
+      }
+      function getOrigSaving() {
+        return PRODUCTS.reduce(
+          (s, p) => s + (p.originalPrice - p.price) * p.qty,
+          0,
+        );
+      }
+
+      function renderPricing() {
+        const sub = getSubtotal();
+        const save = getOrigSaving();
+        const coup = couponApplied ? Math.round(sub * COUPON_PCT) : 0;
+        couponDiscount = coup;
+        const del = sub >= 500 ? 0 : DELIVERY_FEE;
+        const tot = sub - coup + del;
+        document.getElementById("pricingBreakdown").innerHTML = `
+    <div class="flex justify-between items-center text-slate-600"><span>Subtotal (${PRODUCTS.reduce((a, p) => a + p.qty, 0)} items)</span><span class="font-medium text-slate-800">৳${sub.toLocaleString()}</span></div>
+    ${save > 0 ? `<div class="flex justify-between items-center text-green-600"><span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Product Discount</span><span class="font-medium">-৳${save.toLocaleString()}</span></div>` : ""}
+    <div class="flex justify-between items-center ${del === 0 ? "text-green-600" : "text-slate-600"}"><span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Delivery Fee</span><span class="font-medium">${del === 0 ? '<span class="text-green-600">FREE</span>' : "৳" + del}</span></div>
+    ${couponApplied ? `<div class="flex justify-between items-center text-purple-600"><span class="flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Coupon (${COUPON_CODE})</span><span class="font-medium">-৳${coup.toLocaleString()}</span></div>` : ""}
+    <div class="border-t border-dashed border-slate-200 pt-3 mt-1"><div class="flex justify-between items-center"><span class="font-bold text-slate-800 text-base">Total Amount</span><div class="text-right"><span class="font-extrabold text-brand-600 text-xl">৳${tot.toLocaleString()}</span>${del === 0 ? '<p class="text-xs text-green-500 font-medium">Free delivery applied</p>' : ""}</div></div></div>
+    <div class="bg-green-50 border border-green-100 rounded-xl p-3 flex items-center gap-2.5"><svg viewBox="0 0 24 24" class="w-4 h-4 text-green-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><p class="text-xs text-green-700 font-medium">You save ৳${(save + coup).toLocaleString()} on this order!</p></div>`;
+      }
+
+      // ─── Coupon ────────────────────────────────────────────────────────────────
+      function applyCoupon() {
+        const input = document.getElementById("couponInput");
+        const msg = document.getElementById("couponMsg");
+        const code = input.value.trim().toUpperCase();
+        if (couponApplied) {
+          msg.textContent = "A coupon is already applied.";
+          msg.className = "text-xs mt-2 text-amber-500";
+          msg.classList.remove("hidden");
+          return;
+        }
+        if (code === COUPON_CODE) {
+          couponApplied = true;
+          input.disabled = true;
+          input.classList.add("bg-green-50", "border-green-300");
+          msg.textContent = `Coupon applied! You get ${COUPON_PCT * 100}% off.`;
+          msg.className = "text-xs mt-2 text-green-600 font-medium";
+          msg.classList.remove("hidden");
+          renderPricing();
+        } else if (!code) {
+          msg.textContent = "Please enter a coupon code.";
+          msg.className = "text-xs mt-2 text-red-500";
+          msg.classList.remove("hidden");
+        } else {
+          msg.textContent = "Invalid code. Try SHOPBD20.";
+          msg.className = "text-xs mt-2 text-red-500";
+          msg.classList.remove("hidden");
+        }
+      }
+
+      // ─── Form validation ───────────────────────────────────────────────────────
+      function showErr(id, show) {
+        document.getElementById("err-" + id).classList.toggle("hidden", !show);
+        document.getElementById(id).classList.toggle("error", show);
+      }
+      function validateForm() {
+        let ok = true;
+        const name = document.getElementById("fullName").value.trim();
+        if (!name || name.length < 3) {
+          showErr("fullName", true);
+          ok = false;
+        } else showErr("fullName", false);
+        const phone = document.getElementById("phone").value.trim();
+        if (!/^\d+$/.test(phone)) {
+          showErr("phone", true);
+          ok = false;
+        } else showErr("phone", false);
+        const addr = document.getElementById("address").value.trim();
+        if (!addr || addr.length < 10) {
+          showErr("address", true);
+          ok = false;
+        } else showErr("address", false);
+        return ok;
+      }
+      ["fullName", "phone", "address"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          const el = document.getElementById(id);
+          if (!el.classList.contains("error")) return;
+          const ok = {
+            fullName: () => el.value.trim().length >= 3,
+            phone: () => /^\d+$/.test(el.value.trim()),
+            address: () => el.value.trim().length >= 10,
+          };
+          showErr(id, !ok[id]());
+        });
+      });
+
+      // ─── Payment method banner ─────────────────────────────────────────────────
+      const PAY_INFO = {
+        COD: {
+          msg: "<strong>Cash on Delivery:</strong> No advance payment. Pay when your order arrives.",
+          cls: "bg-green-50 border-green-100 text-green-700",
+        },
+        bKash: {
+          msg: "<strong>bKash:</strong> Our agent will call you with the bKash number after order placement.",
+          cls: "bg-pink-50 border-pink-100 text-pink-700",
+        },
+        Nagad: {
+          msg: "<strong>Nagad:</strong> Our agent will call you with the Nagad number after order placement.",
+          cls: "bg-orange-50 border-orange-100 text-orange-700",
+        },
+        Rocket: {
+          msg: "<strong>Rocket:</strong> Our agent will contact you with Rocket payment details.",
+          cls: "bg-purple-50 border-purple-100 text-purple-700",
+        },
+      };
+      document.querySelectorAll('input[name="payment"]').forEach((r) => {
+        r.addEventListener("change", () => {
+          const info = PAY_INFO[r.value];
+          const b = document.getElementById("codInfo");
+          b.className = `mx-5 mb-5 border rounded-xl p-3.5 flex items-start gap-3 ${info.cls}`;
+          b.querySelector("p").innerHTML = info.msg;
+        });
+      });
+
+      // ─── Place Order ────────────────────────────────────────────────────────────
+      async function handlePlaceOrder() {
+        if (!validateForm()) {
+          const f = document.querySelector(".form-input.error");
+          if (f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        const btn = document.getElementById("placeOrderBtn");
+        const lbl = document.getElementById("btnLabel");
+        const spn = document.getElementById("btnSpinner");
+        btn.disabled = true;
+        btn.classList.add("opacity-80", "cursor-not-allowed");
+        lbl.textContent = "Processing…";
+        spn.classList.remove("hidden");
+
+        const sub = getSubtotal(),
+          del = sub >= 500 ? 0 : DELIVERY_FEE,
+          tot = sub - couponDiscount + del;
+        const payload = {
+          fullName: document.getElementById("fullName").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
+          address: document.getElementById("address").value.trim(),
+          note: document.getElementById("note").value.trim(),
+          paymentMethod: document.querySelector('input[name="payment"]:checked')
+            .value,
+          products: PRODUCTS.map((p) => ({
+            id: p.id,
+            name: p.name,
+            qty: p.qty,
+            price: p.price,
+          })),
+          subtotal: sub,
+          deliveryFee: del,
+          discount: couponDiscount,
+          total: tot,
+        };
+
+        try {
+          const res = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            currentOrderData = { ...payload, orderId: data.orderId };
+            switchToCallView(
+              data.orderId,
+              payload.phone,
+              payload.fullName,
+              tot,
+              data.demoMode,
+            );
+          } else {
+            throw new Error(data.message || "Order failed");
+          }
+        } catch (err) {
+          btn.disabled = false;
+          btn.classList.remove("opacity-80", "cursor-not-allowed");
+          lbl.textContent = "Place Order";
+          spn.classList.add("hidden");
+          showToast(
+            "error",
+            err.message || "Something went wrong. Please try again.",
+          );
+        }
+      }
+
+      // ─── Switch to call view ────────────────────────────────────────────────────
+      function switchToCallView(orderId, phone, name, total, demoMode) {
+        currentOrderId = orderId;
+        isDemoMode = demoMode;
+        callStartTime = Date.now();
+        pollCount = 0;
+
+        document.getElementById("callDisplayPhone").textContent =
+          "+880 " + phone;
+        document.getElementById("callDisplayName").textContent = name;
+
+        // Update header step
+        const hStep3 = document.getElementById("hStep3");
+        hStep3.className = "step-active flex items-center gap-2";
+        document.getElementById("hStep3Label").textContent = "Verify Call";
+
+        document.getElementById("view-checkout").classList.add("view-hidden");
+        document.getElementById("view-call").classList.remove("view-hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (demoMode)
+          document
+            .getElementById("demoSection")
+            .classList.remove("view-hidden");
+
+        updateCallStatus("call_initiated");
+        startTimer();
+        startPolling(orderId);
+      }
+
+      // ─── Poll for status ────────────────────────────────────────────────────────
+      function startPolling(orderId) {
+        clearPolling();
+        pollTimer = setInterval(() => pollStatus(orderId), 2000);
+      }
+      function clearPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      let consecutiveErrors = 0;
+      async function pollStatus(orderId) {
+        if (pollCount++ > 150) {
+          clearPolling();
+          showResult("no_answer");
+          return;
+        }
+        try {
+          const res = await fetch(`/api/orders/${orderId}/status`);
+          const data = await res.json();
+          consecutiveErrors = 0;
+          if (data.success) {
+            updateCallStatus(data.status);
+            const final = [
+              "confirmed",
+              "cancelled",
+              "transferred",
+              "no_answer",
+              "failed",
+            ];
+            if (final.includes(data.status)) {
+              clearPolling();
+              setTimeout(() => showResult(data.status, data), 800);
+            }
+          }
+        } catch (e) {
+          if (++consecutiveErrors >= 5)
+            showToast("error", "Connection error. Still trying…");
+        }
+      }
+
+      // ─── Update call status UI ─────────────────────────────────────────────────
+      function updateCallStatus(status) {
+        const cfg = STATUS_CFG[status] || STATUS_CFG.call_initiated;
+        // Badge
+        const badge = document.getElementById("callStatusBadge");
+        badge.className = `flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-full border transition-all ${BADGE_CLASSES[cfg.badge] || BADGE_CLASSES.amber}`;
+        document.getElementById("callStatusDot").className =
+          `w-2.5 h-2.5 rounded-full animate-pulse ${DOT_CLASSES[cfg.badge] || DOT_CLASSES.amber}`;
+        document.getElementById("callStatusText").textContent = cfg.label;
+        // Progress
+        renderProgressSteps(cfg.step);
+        // Phone animation
+        updatePhoneAnimation(status);
+        // DTMF highlight
+        if (status === "confirmed") highlightDtmfCard("1");
+        if (status === "cancelled") highlightDtmfCard("2");
+        if (status === "transferred") highlightDtmfCard("0");
+      }
+
+      function renderProgressSteps(activeStep) {
+        document.getElementById("progressSteps").innerHTML = STEPS.map(
+          (s, i) => {
+            const n = i + 1,
+              done = n < activeStep,
+              active = n === activeStep;
+            const circleClass = done
+              ? "bg-green-500 border-green-500 text-white"
+              : active
+                ? "bg-brand-500 border-brand-500 text-white ring-4 ring-brand-100"
+                : "bg-white border-slate-200 text-slate-400";
+            const labelClass = done
+              ? "text-green-700"
+              : active
+                ? "text-brand-700"
+                : "text-slate-400";
+            const subClass = done
+              ? "text-green-500"
+              : active
+                ? "text-brand-400"
+                : "text-slate-300";
+            const lineClass = done ? "bg-green-200" : "bg-slate-100";
+            return `<div class="flex items-start gap-3">
+      <div class="flex flex-col items-center shrink-0">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center border-2 text-xs font-bold transition-all ${circleClass}">
+          ${done ? `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : `<span>${n}</span>`}
+        </div>
+        ${n < STEPS.length ? `<div class="w-0.5 h-6 mt-1 ${lineClass}"></div>` : ""}
+      </div>
+      <div class="pt-0.5 ${n < STEPS.length ? "pb-5" : ""}">
+        <p class="text-sm font-semibold ${labelClass}">${s.label}</p>
+        <p class="text-xs mt-0.5 ${subClass}">${s.sub}</p>
+      </div>
+    </div>`;
+          },
+        ).join("");
+      }
+
+      function updatePhoneAnimation(status) {
+        const circle = document.getElementById("phoneCircle");
+        const rings = [
+          document.getElementById("ringEl1"),
+          document.getElementById("ringEl2"),
+          document.getElementById("ringEl3"),
+        ];
+        const showRings = status === "ringing";
+        rings.forEach((r) => {
+          if (r) {
+            r.style.opacity = showRings ? "1" : "0";
+            r.style.animation = showRings
+              ? "ringSpread 2.2s ease-out " +
+                rings.indexOf(r) * 0.75 +
+                "s infinite"
+              : "none";
+          }
+        });
+        const grad = {
+          ringing: "from-brand-500 to-brand-700",
+          answered: "from-green-500 to-emerald-600",
+          confirmed: "from-green-500 to-emerald-600",
+          cancelled: "from-red-500 to-rose-600",
+          transferred: "from-blue-500 to-indigo-600",
+          no_answer: "from-amber-500 to-orange-500",
+          failed: "from-red-500 to-rose-600",
+        };
+        const anim = {
+          ringing: "animate-[phoneRing_.45s_ease-in-out_infinite]",
+          answered: "animate-pulse",
+          call_initiated: "animate-pulse",
+          awaiting_call: "animate-pulse",
+        };
+        const g = grad[status] || "from-brand-500 to-brand-700";
+        const a = anim[status] || "";
+        circle.className = `relative w-24 h-24 rounded-full bg-gradient-to-br ${g} flex items-center justify-center shadow-2xl transition-all duration-500 ${a}`;
+      }
+
+      function highlightDtmfCard(digit) {
+        ["1", "2", "0"].forEach((d) => {
+          const card = document.getElementById("dtmf-card-" + d);
+          if (card) {
+            card.classList.remove("active-1", "active-2", "active-0");
+            if (d === digit) card.classList.add("active-" + d);
+          }
+        });
+      }
+
+      // ─── Timer ─────────────────────────────────────────────────────────────────
+      function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          const e = Math.floor((Date.now() - callStartTime) / 1000);
+          const el = document.getElementById("elapsedTimer");
+          if (el)
+            el.textContent = `${Math.floor(e / 60)
+              .toString()
+              .padStart(2, "0")}:${(e % 60).toString().padStart(2, "0")}`;
+        }, 1000);
+      }
+
+      // ─── Show result ────────────────────────────────────────────────────────────
+      function showResult(status, data) {
+        clearPolling();
+        clearInterval(timerInterval);
+        const key = ["confirmed", "cancelled", "transferred"].includes(status)
+          ? status
+          : "no_answer";
+        ["confirmed", "cancelled", "transferred", "no_answer"].forEach((s) =>
+          document.getElementById("result-" + s).classList.add("hidden"),
+        );
+        document.getElementById("result-" + key).classList.remove("hidden");
+        if (key === "confirmed") {
+          document.getElementById("r-orderId").textContent =
+            currentOrderData.orderId || "—";
+          document.getElementById("r-name").textContent =
+            currentOrderData.fullName || "—";
+          document.getElementById("r-total").textContent =
+            "৳" + (currentOrderData.total || 0).toLocaleString();
+        }
+        const overlay = document.getElementById("result-overlay");
+        overlay.classList.add("show");
+        document.body.style.overflow = "hidden";
+      }
+
+      // ─── Reset to checkout ──────────────────────────────────────────────────────
+      function resetToCheckout() {
+        clearPolling();
+        clearInterval(timerInterval);
+        document.getElementById("result-overlay").classList.remove("show");
+        document.body.style.overflow = "";
+        document.getElementById("view-call").classList.add("view-hidden");
+        document
+          .getElementById("view-checkout")
+          .classList.remove("view-hidden");
+        document.getElementById("demoSection").classList.add("view-hidden");
+        // Reset header step
+        document.getElementById("hStep3").className =
+          "flex items-center gap-2 opacity-40";
+        document.getElementById("hStep3Label").textContent = "Confirm";
+        // Reset form button
+        const btn = document.getElementById("placeOrderBtn");
+        const lbl = document.getElementById("btnLabel");
+        const spn = document.getElementById("btnSpinner");
+        btn.disabled = false;
+        btn.classList.remove("opacity-80", "cursor-not-allowed");
+        lbl.textContent = "Place Order";
+        spn.classList.add("hidden");
+        // Re-enable demo buttons
+        ["1", "2", "0"].forEach((d) => {
+          const b = document.getElementById("demo-btn-" + d);
+          if (b) b.disabled = false;
+        });
+        currentOrderId = null;
+        isDemoMode = false;
+        pollCount = 0;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // ─── Retry call ─────────────────────────────────────────────────────────────
+      async function retryCall() {
+        if (!currentOrderId) {
+          resetToCheckout();
+          return;
+        }
+        document.getElementById("result-overlay").classList.remove("show");
+        document.body.style.overflow = "";
+        try {
+          const res = await fetch(`/api/orders/${currentOrderId}/retry`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await res.json();
+          if (data.success) {
+            pollCount = 0;
+            consecutiveErrors = 0;
+            callStartTime = Date.now();
+            if (data.demoMode)
+              document
+                .getElementById("demoSection")
+                .classList.remove("view-hidden");
+            updateCallStatus("call_initiated");
+            startTimer();
+            startPolling(currentOrderId);
+          }
+        } catch (e) {
+          showToast("error", "Could not retry call. Please try again.");
+        }
+      }
+
+      // ─── Demo simulate ──────────────────────────────────────────────────────────
+      async function simulateDigit(digit) {
+        ["1", "2", "0"].forEach((d) => {
+          const b = document.getElementById("demo-btn-" + d);
+          if (b) b.disabled = true;
+        });
+        try {
+          const res = await fetch("/api/demo/simulate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: currentOrderId, digit }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            showToast("error", data.message || "Simulation failed.");
+            ["1", "2", "0"].forEach((d) => {
+              const b = document.getElementById("demo-btn-" + d);
+              if (b) b.disabled = false;
+            });
+          }
+        } catch (e) {
+          showToast("error", "Simulation error.");
+          ["1", "2", "0"].forEach((d) => {
+            const b = document.getElementById("demo-btn-" + d);
+            if (b) b.disabled = false;
+          });
+        }
+      }
+
+      // ─── Toast ──────────────────────────────────────────────────────────────────
+      function showToast(type, msg) {
+        const ex = document.getElementById("toastMsg");
+        if (ex) ex.remove();
+        const t = document.createElement("div");
+        t.id = "toastMsg";
+        t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-sm font-medium animate-fade-in max-w-sm w-full ${type === "error" ? "bg-red-500" : "bg-green-500"} text-white`;
+        t.innerHTML = `<svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5">${type === "error" ? '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>' : '<circle cx="12" cy="12" r="10"/><polyline points="20 6 9 17 4 12"/>'}</svg><span>${msg}</span>`;
+        document.body.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = "0";
+          t.style.transition = "opacity .4s";
+          setTimeout(() => t.remove(), 400);
+        }, 4000);
+      }
+
+      // ─── Init ────────────────────────────────────────────────────────────────────
+      renderProducts();
+      renderPricing();
+    </script>
+  </body>
+</html>

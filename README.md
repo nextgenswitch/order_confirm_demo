@@ -1,5 +1,74 @@
 # Order Confirmation via Voice Call
 
+## Deploy to Cloudflare Workers
+
+This project is configured for Cloudflare Workers, static assets, and D1. Run
+the following commands from the project directory in a shell where
+`CLOUDFLARE_API_TOKEN` is set.
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Create the D1 database
+
+```bash
+npx wrangler d1 create order-confirmation-db --location apac --binding DB --update-config
+```
+
+This command writes the database ID into `wrangler.jsonc`. If the database
+already exists, get its ID with `npx wrangler d1 list` and replace
+`REPLACE_WITH_D1_DATABASE_ID` in `wrangler.jsonc` manually.
+
+### 3. Apply the production database migration
+
+```bash
+npx wrangler d1 migrations apply order-confirmation-db --remote
+```
+
+Confirm the migration when Wrangler prompts.
+
+### 4. Configure non-secret values
+
+Edit the `vars` section in `wrangler.jsonc` and set `NGS_URL`, `NGS_FROM`,
+`SUPPORT_NUMBER`, and the audio URLs. `BASE_URL` is optional: when omitted, the
+Worker automatically uses its public request origin for webhook URLs.
+
+### 5. Store API credentials as Worker secrets
+
+```bash
+npx wrangler secret put NGS_AUTH
+npx wrangler secret put NGS_SECRET
+```
+
+Enter each value when prompted. Do not put these credentials in
+`wrangler.jsonc` or commit them to Git.
+
+### 6. Deploy
+
+```bash
+npm run deploy
+```
+
+Wrangler prints a URL similar to:
+
+```text
+https://order-confirmation.<your-subdomain>.workers.dev
+```
+
+That HTTPS URL serves the frontend and accepts the NextGenSwitch webhook
+callbacks. To verify the deployment:
+
+```bash
+curl -I https://order-confirmation.<your-subdomain>.workers.dev
+```
+
+> This server has an older glibc version than the local Cloudflare runtime
+> requires, so `wrangler dev` and local D1 emulation may fail here. Remote
+> migration and `wrangler deploy` are unaffected.
+
 A production-ready demo that shows how to integrate **NextGenSwitch Programmable Voice API** into an e-commerce checkout flow. When a customer places an order, the system automatically calls their phone number. The customer confirms or cancels the order by pressing a key — no agent required.
 
 ---

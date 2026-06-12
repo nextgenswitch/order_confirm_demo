@@ -444,7 +444,7 @@
                       name="phone"
                       placeholder="Phone number"
                       autocomplete="tel"
-                      maxlength="11"
+                      maxlength="14"
                       class="form-input w-full pl-[88px] pr-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 bg-slate-50 transition-all hover:border-slate-300"
                     />
                   </div>
@@ -452,7 +452,7 @@
                     class="err-msg text-xs text-red-500 mt-1 hidden"
                     id="err-phone"
                   >
-                    Please enter a valid phone number (digits only).
+                    Enter a Bangladesh mobile number, e.g. 01712345678.
                   </p>
                 </div>
                 <!-- Address -->
@@ -1919,7 +1919,7 @@
           ok = false;
         } else showErr("fullName", false);
         const phone = document.getElementById("phone").value.trim();
-        if (!/^\d+$/.test(phone)) {
+        if (!/^(?:\+?8801|01|1)\d{9}$/.test(phone)) {
           showErr("phone", true);
           ok = false;
         } else showErr("phone", false);
@@ -1936,7 +1936,7 @@
           if (!el.classList.contains("error")) return;
           const ok = {
             fullName: () => el.value.trim().length >= 3,
-            phone: () => /^\d+$/.test(el.value.trim()),
+            phone: () => /^(?:\+?8801|01|1)\d{9}$/.test(el.value.trim()),
             address: () => el.value.trim().length >= 10,
           };
           showErr(id, !ok[id]());

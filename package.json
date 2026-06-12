@@ -2,18 +2,20 @@
   "name": "order-confirmation",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "type": "module",
+  "main": "src/worker.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "node --watch index.js",
-    "build": "echo \"Static project — no build step required. Run: npm start\"",
+    "start": "wrangler dev",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply order-confirmation-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply order-confirmation-db --remote",
+    "build": "wrangler deploy --dry-run",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "cors": "^2.8.6",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1"
+  "devDependencies": {
+    "wrangler": "^4.100.0"
   }
 }
